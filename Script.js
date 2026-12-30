@@ -31,15 +31,12 @@ console.log("My Skincare Diary berhasil dijalankan!");
 
 // Membuka Morning Skincare Routine
 function openRoutine(type) {
-    if (type === "morning") {
-        const routine = document.getElementById("morning-routine");
-
-        if (routine) {
+    const routine = document.getElementById("morning-routine");
+    
+    if (type === "morning" && routine) {
             routine.style.display = "block";
             routine.scrollIntoView({
-                behavior: "smooth"
-            });
-        }
+                behavior: "smooth" });
     }
 }
 
