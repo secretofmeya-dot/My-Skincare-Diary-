@@ -42,3 +42,30 @@ function openRoutine(type) {
         }
     }
 }
+
+// Menghitung progress skincare pagi
+const morningTasks = document.querySelectorAll(".morning-task");
+
+function updateMorningProgress() {
+    const total = morningTasks.length;
+
+    const completed = document.querySelectorAll(
+        ".morning-task:checked"
+    ).length;
+
+    const progress = total === 0
+        ? 0
+        : Math.round((completed / total) * 100);
+
+    const progressElement = document.getElementById("progress");
+
+    if (progressElement) {
+        progressElement.textContent = progress + "%";
+    }
+}
+
+morningTasks.forEach(task => {
+    task.addEventListener("change", updateMorningProgress);
+});
+
+updateMorningProgress();
