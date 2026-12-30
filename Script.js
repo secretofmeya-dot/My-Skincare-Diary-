@@ -1,19 +1,30 @@
+
 // MY SKINCARE DIARY
 
-console.log("My Skincare Diary berhasil dijalankan!");
-
+// Mengambil tanggal hari ini
 const today = new Date();
 
-const options = {
+// Mengatur format tanggal Indonesia
+const dateOptions = {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric"
 };
 
-const todayDate = today.toLocaleDateString(
-    "id-ID",
-    options
-);
+// Menampilkan tanggal pada Dashboard
+const dateElement = document.getElementById("today-date");
 
-console.log("Hari ini: " + todayDate);
+if (dateElement) {
+    dateElement.textContent =
+        today.toLocaleDateString("id-ID", dateOptions);
+}
+
+// Progress awal
+const progressElement = document.getElementById("progress");
+
+if (progressElement) {
+    progressElement.textContent = "0%";
+}
+
+console.log("My Skincare Diary berhasil dijalankan!");
