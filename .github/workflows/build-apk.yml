@@ -1,0 +1,196 @@
+name: Build My Skincare Diary APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Generate Android project
+        shell: bash
+        run: |
+          mkdir -p app/src/main/java/com/myskincarediary/app
+          mkdir -p app/src/main/assets
+
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "MySkincareDiary"
+          include(":app")
+          EOF
+
+          cat > build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.7.3' apply false
+          }
+          EOF
+
+          cat > gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          EOF
+
+          cat > app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.myskincarediary.app'
+              compileSdk 35
+              defaultConfig {
+                  applicationId 'com.myskincarediary.app'
+                  minSdk 23
+                  targetSdk 35
+                  versionCode 1
+                  versionName '1.0'
+              }
+          }
+          EOF
+
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application
+                  android:allowBackup="true"
+                  android:label="My Skincare Diary"
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > app/src/main/java/com/myskincarediary/app/MainActivity.java <<'EOF'
+          package com.myskincarediary.app;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.graphics.Color;
+
+          public class MainActivity extends Activity {
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getWindow().setStatusBarColor(Color.rgb(255, 241, 246));
+                  getWindow().setNavigationBarColor(Color.rgb(255, 241, 246));
+                  getWindow().getDecorView().setSystemUiVisibility(
+                      android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR |
+                      android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                  );
+                  WebView web = new WebView(this);
+                  web.setBackgroundColor(Color.rgb(255, 248, 250));
+                  WebSettings settings = web.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setAllowFileAccess(true);
+                  web.loadUrl("file:///android_asset/index.html");
+                  setContentView(web);
+              }
+          }
+          EOF
+
+          cat > app/src/main/assets/index.html <<'EOF'
+          <!doctype html>
+          <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+          <title>My Skincare Diary</title>
+          <style>
+          :root{--pink:#e88eaa;--dark:#573d49;--bg:#fff8fa}
+          *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--dark);font-family:Arial,sans-serif}
+          header{padding:28px 22px 18px;background:linear-gradient(135deg,#ffe5ee,#fff5f8);border-radius:0 0 28px 28px}
+          small{color:#9c7786}h1{font-size:25px;margin:7px 0}main{padding:18px 17px 90px}
+          .card{background:white;border-radius:20px;padding:17px;margin:12px 0;box-shadow:0 5px 20px #e9cbd533}
+          h2{font-size:18px;margin:3px 0 12px}.muted{color:#9c8290;font-size:13px;line-height:1.5}
+          .progress{height:9px;background:#f7e4eb;border-radius:20px;overflow:hidden;margin:12px 0}.bar{height:100%;background:var(--pink);width:0}
+          .task{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f7edf1}
+          .task:last-child{border:0}.task input{width:20px;height:20px;accent-color:var(--pink)}.task label{flex:1}
+          nav{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 4px;display:flex;justify-content:space-around;box-shadow:0 -4px 20px #e8cdd733}
+          nav button{background:transparent;border:0;color:#987985;padding:8px 4px;font-size:12px}
+          nav button.active{color:#d66e91}.page{display:none}.page.active{display:block}
+          button.primary{border:0;border-radius:14px;background:var(--pink);color:white;padding:12px 16px;font-weight:bold}
+          </style></head><body>
+          <header><small>YOUR LITTLE SELF-CARE SPACE</small><h1>My Skincare Diary 🌷</h1><div id="today"></div></header>
+          <main>
+          <section id="home" class="page active">
+          <div class="card"><small>DAILY PROGRESS</small><h2 id="count">0 dari 5 langkah selesai</h2><div class="progress"><div class="bar" id="bar"></div></div><p class="muted">Sedikit konsisten setiap hari sudah berarti 💗</p></div>
+          <div class="card"><h2>Morning routine ☀️</h2><div id="morning"></div></div>
+          <div class="card"><h2>Night routine 🌙</h2><div id="night"></div></div>
+          </section>
+          <section id="routine" class="page"><div class="card"><h2>Rutinitas hari ini</h2><p class="muted">Centang skincare yang sudah kamu gunakan.</p><div id="alltasks"></div></div></section>
+          <section id="calendar" class="page"><div class="card"><h2>Riwayat harian 📅</h2><p id="history" class="muted">Belum ada riwayat.</p></div></section>
+          <section id="stats" class="page"><div class="card"><h2>Statistik ✨</h2><h1 id="statdone">0</h1><p class="muted">Langkah selesai hari ini</p></div></section>
+          <section id="settings" class="page"><div class="card"><h2>Pengaturan</h2><p class="muted">Data tersimpan offline di perangkat ini.</p><button class="primary" onclick="resetToday()">Reset checklist hari ini</button></div></section>
+          </main>
+          <nav><button class="active" onclick="show('home',this)">⌂<br>Home</button><button onclick="show('routine',this)">♡<br>Routine</button><button onclick="show('calendar',this)">▦<br>Calendar</button><button onclick="show('stats',this)">✧<br>Stats</button><button onclick="show('settings',this)">⚙<br>Setting</button></nav>
+          <script>
+          const tasks=[['morning','Facial Wash'],['morning','Moisturizer'],['morning','Sunscreen'],['night','Facial Wash'],['night','Moisturizer']];
+          const key='msd-v1';let data=JSON.parse(localStorage.getItem(key)||'{}');let day=new Date().toISOString().slice(0,10);data[day]=data[day]||{};
+          document.getElementById('today').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+          function save(){localStorage.setItem(key,JSON.stringify(data));render()}
+          function render(){
+            for(const section of ['morning','night','alltasks']){
+              const list=tasks.filter(t=>section==='alltasks'||t[0]===section);
+              document.getElementById(section).innerHTML=list.map(([group,name])=>{let id=group+'-'+name;return `<div class="task"><input type="checkbox" id="${id}" ${data[day][id]?'checked':''} onchange="toggle('${id}',this.checked)"><label for="${id}">${name}</label></div>`}).join('');
+            }
+            let n=tasks.filter(([g,n])=>data[day][g+'-'+n]).length;
+            document.getElementById('count').textContent=n+' dari 5 langkah selesai';
+            document.getElementById('bar').style.width=(n/5*100)+'%';
+            document.getElementById('statdone').textContent=n;
+            let dates=Object.keys(data).sort().reverse();
+            document.getElementById('history').textContent=dates.map(d=>d+': '+tasks.filter(([g,n])=>data[d][g+'-'+n]).length+'/5 langkah').join('\\n');
+            document.getElementById('history').style.whiteSpace='pre-line';
+          }
+          function toggle(id,v){data[day][id]=v;save()}
+          function show(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
+          function resetToday(){data[day]={};save()}
+          render();
+          </script></body></html>
+          EOF
+
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: My-Skincare-Diary-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
