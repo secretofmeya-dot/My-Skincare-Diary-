@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -12,9 +13,69 @@
 
 <body>
 
-    <h1>My Skincare Diary</h1>
+    <header class="header">
+        <div>
+            <p class="greeting">YOUR PERSONAL SKINCARE SPACE</p>
+            <h1>My Skincare Diary ♡</h1>
+            <p>Welcome back, beautiful!</p>
+        </div>
+        <div class="profile-icon">♡</div>
+    </header>
 
-    <p>Your personal skincare journey starts here.</p>
+    <main>
+
+        <section class="welcome-card">
+            <p class="small-title">YOUR SKINCARE JOURNEY</p>
+            <h2>Take care of your skin,</h2>
+            <h2>take care of yourself.</h2>
+            <p>Little steps, lovely results.</p>
+        </section>
+
+        <section class="section">
+            <h2>Today's Overview</h2>
+            <p id="today-date"></p>
+
+            <div class="progress-card">
+                <h3>Daily Progress</h3>
+                <h2 id="progress">0%</h2>
+                <p>Your skincare journey today</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>My Daily Routine</h2>
+
+            <div class="routine-card">
+                <span>☀️ Morning Routine</span>
+                <p>Start your day with a little self-care.</p>
+                <button>View Routine</button>
+            </div>
+
+            <div class="routine-card">
+                <span>🌙 Night Routine</span>
+                <p>Give your skin some love tonight.</p>
+                <button>View Routine</button>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Skincare Reminder</h2>
+            <div class="reminder-card">
+                <span>♡</span>
+                <p>Your next skincare session</p>
+                <h3>Don't forget your skincare!</h3>
+            </div>
+        </section>
+
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="#">⌂<small>Home</small></a>
+        <a href="#">♡<small>Routine</small></a>
+        <a href="#">✿<small>Products</small></a>
+        <a href="#">📖<small>Diary</small></a>
+        <a href="#">☰<small>Profile</small></a>
+    </nav>
 
     <script src="script.js"></script>
 
